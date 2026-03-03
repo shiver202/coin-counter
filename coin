@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vault Coin Counter</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',sans-serif;background:#13172a;color:#e2e8f0;min-height:100vh;padding:20px}
+.wrap{max-width:1140px;margin:0 auto}
+header{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px;padding-bottom:16px;border-bottom:2px solid #1e2740;flex-wrap:wrap;gap:12px}
+.logo{display:flex;align-items:center;gap:12px}
+.logo-icon{width:44px;height:44px;background:linear-gradient(135deg,#f6c90e,#e8a000);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:22px;box-shadow:0 4px 12px rgba(246,201,14,.4)}
+h1{font-size:1.55rem;font-weight:700;color:#f7fafc}h1 span{color:#f6c90e}
+.hbtns{display:flex;gap:8px;flex-wrap:wrap}
+.btn{padding:8px 16px;border:none;border-radius:8px;font-size:.82rem;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:5px;transition:all .18s}
+.btn:hover{filter:brightness(1.2);transform:translateY(-1px)}
+.b-save{background:#2d6a4f;color:#d8f3dc}.b-print{background:#1a4a7a;color:#bee3f8}
+.b-share{background:#553c9a;color:#e9d8fd}.b-export{background:#744210;color:#fefcbf}.b-import{background:#2c4a6e;color:#bee3f8}
+.meta-panel{background:#1c2236;border-radius:14px;padding:16px 20px;margin-bottom:20px;display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end}
+.mg{display:flex;flex-direction:column;gap:4px;flex:1;min-width:130px}
+.mg label{font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;color:#6b7fa3;font-weight:600}
+.mg input,.mg select{background:#0f1322;border:1.5px solid #1e2740;border-radius:8px;color:#e2e8f0;padding:8px 11px;font-size:.93rem;outline:none;transition:border-color .2s}
+.mg input:focus,.mg select:focus{border-color:#f6c90e}
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chip{padding:6px 13px;border-radius:20px;border:2px solid #1e2740;background:transparent;color:#6b7fa3;font-size:.78rem;font-weight:600;cursor:pointer;transition:all .18s}
+.chip:hover{border-color:#f6c90e;color:#f6c90e}.chip.active{background:#f6c90e;border-color:#f6c90e;color:#13172a}
+.pending-banner{background:linear-gradient(135deg,#2d1f00,#3d2800);border:2px solid rgba(246,201,14,.4);border-radius:12px;padding:12px 18px;margin-bottom:18px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+.pending-banner.hidden{display:none}
+.pb-text{font-size:.88rem;color:#fbd38d}.pb-text strong{color:#f6c90e}
+.pb-btns{display:flex;gap:8px}
+.b-confirm{background:#276749;color:#c6f6d5;padding:7px 16px;border:none;border-radius:8px;font-weight:700;font-size:.84rem;cursor:pointer}.b-confirm:hover{background:#2f855a}
+.b-discard{background:#742a2a;color:#fed7d7;padding:7px 14px;border:none;border-radius:8px;font-weight:700;font-size:.84rem;cursor:pointer}.b-discard:hover{background:#9b2c2c}
+.coin-grid{display:flex;flex-direction:column;gap:11px;margin-bottom:20px}
+.coin-row{background:#1c2236;border-radius:13px;padding:14px 18px;display:grid;grid-template-columns:50px 1fr 1fr 1fr 115px;gap:14px;align-items:center;border-left:5px solid var(--cc);transition:box-shadow .2s}
+.coin-row:hover{box-shadow:0 4px 18px rgba(0,0,0,.35)}
+.c-icon{width:46px;height:46px;border-radius:50%;background:var(--cc);display:flex;align-items:center;justify-content:center;font-size:19px;box-shadow:0 3px 9px rgba(0,0,0,.4);flex-shrink:0}
+.c-info h3{font-size:.95rem;font-weight:700;color:#f7fafc}.c-info p{font-size:.75rem;color:#6b7fa3;margin-top:2px}
+.c-block{display:flex;flex-direction:column;gap:4px}
+.c-lbl{font-size:.69rem;text-transform:uppercase;letter-spacing:.05em;color:#6b7fa3;font-weight:600}
+.cc{display:flex;align-items:center;background:#0f1322;border-radius:8px;border:1.5px solid #1e2740;overflow:hidden}
+.cc button{width:34px;height:34px;background:#1e2740;border:none;color:#e2e8f0;font-size:1.15rem;font-weight:700;cursor:pointer;flex-shrink:0;transition:background .12s}.cc button:hover{background:#2d3748}
+.cc input{flex:1;background:transparent;border:none;color:#f7fafc;text-align:center;font-size:1rem;font-weight:700;padding:5px 3px;outline:none;min-width:0}
+.cc input::-webkit-inner-spin-button,.cc input::-webkit-outer-spin-button{-webkit-appearance:none}.cc input[type=number]{-moz-appearance:textfield}
+.c-total{text-align:right;font-size:1.3rem;font-weight:800;color:var(--cc);white-space:nowrap}
+.summary{background:#1c2236;border-radius:13px;padding:18px 22px;display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;border:2px solid rgba(246,201,14,.18);margin-bottom:22px}
+.sum-break{display:flex;flex-wrap:wrap;gap:10px}
+.si{background:#0f1322;border-radius:9px;padding:9px 14px;text-align:center;min-width:74px}
+.si .sl{font-size:.67rem;color:#6b7fa3;text-transform:uppercase;letter-spacing:.05em}.si .sv{font-size:1.05rem;font-weight:800;margin-top:2px}
+.gt-wrap{text-align:right}.gt-lbl{font-size:.75rem;color:#6b7fa3;text-transform:uppercase;letter-spacing:.07em}
+.gt-val{font-size:2.2rem;font-weight:900;color:#f6c90e;line-height:1.1}
+.hist-panel{background:#1c2236;border-radius:14px;padding:20px 22px;margin-bottom:20px}
+.hist-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:8px}
+.hist-header h2{font-size:.88rem;text-transform:uppercase;letter-spacing:.07em;color:#6b7fa3}
+.chart-wrap{position:relative;width:100%;height:230px;margin-bottom:18px}
+.chart-empty{text-align:center;color:#6b7fa3;font-size:.88rem;padding:70px 0}
+.hist-table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.8rem}
+thead tr{border-bottom:2px solid #1e2740}
+th{text-align:left;padding:7px 9px;font-size:.68rem;text-transform:uppercase;letter-spacing:.06em;color:#6b7fa3;font-weight:600;white-space:nowrap}
+tbody tr{border-bottom:1px solid #1a2035;transition:background .15s}tbody tr:hover{background:#232b42}
+td{padding:7px 9px;white-space:nowrap;vertical-align:middle}
+.td-action{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:12px;font-size:.72rem;font-weight:600}
+.btn-edit{background:#1e3a5f;color:#90cdf4;border:none;border-radius:6px;padding:4px 9px;font-size:.73rem;font-weight:600;cursor:pointer}.btn-edit:hover{background:#2a5280}
+.btn-del{background:#3d1515;color:#fc8181;border:none;border-radius:6px;padding:4px 9px;font-size:.73rem;font-weight:600;cursor:pointer;margin-left:4px}.btn-del:hover{background:#742a2a}
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:200;display:flex;align-items:center;justify-content:center;padding:20px}
+.modal-bg.hidden{display:none}
+.modal{background:#1c2236;border-radius:16px;padding:24px 26px;max-width:720px;width:100%;max-height:90vh;overflow-y:auto;border:2px solid #2d3748}
+.modal h3{font-size:1.1rem;font-weight:700;margin-bottom:16px;color:#f6c90e}
+.modal-meta{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:16px}
+.modal-coins{display:flex;flex-direction:column;gap:8px;margin-bottom:18px}
+.mcr{display:grid;grid-template-columns:34px 1fr 1fr 1fr 84px;gap:9px;align-items:center;background:#0f1322;border-radius:9px;padding:9px 12px;border-left:4px solid var(--cc)}
+.mc-icon{width:30px;height:30px;border-radius:50%;background:var(--cc);display:flex;align-items:center;justify-content:center;font-size:13px}
+.mc-info{font-size:.78rem;font-weight:600;color:#e2e8f0}.mc-info small{display:block;color:#6b7fa3;font-size:.68rem;font-weight:400}
+.mc-total{text-align:right;font-size:.95rem;font-weight:800;color:var(--cc)}
+.modal-btns{display:flex;gap:10px;justify-content:flex-end}
+.b-ms{background:#276749;color:#c6f6d5;padding:9px 20px;border:none;border-radius:9px;font-weight:700;font-size:.88rem;cursor:pointer}.b-ms:hover{background:#2f855a}
+.b-mc{background:#2d3748;color:#a0aec0;padding:9px 18px;border:none;border-radius:9px;font-weight:600;font-size:.88rem;cursor:pointer}.b-mc:hover{background:#4a5568}
+.toast{position:fixed;bottom:28px;right:28px;background:#276749;color:#d8f3dc;padding:11px 20px;border-radius:10px;font-weight:600;font-size:.88rem;opacity:0;transition:opacity .3s;pointer-events:none;z-index:999}
+.toast.show{opacity:1}
+@media print{body{background:#fff;color:#000}.hbtns,.pending-banner,.btn-edit,.btn-del,.cc button{display:none!important}.coin-row,.meta-panel,.summary,.hist-panel{background:#f5f5f5!important}h1 span,.gt-val,.c-total{color:#000!important}}
+@media(max-width:680px){.coin-row{grid-template-columns:40px 1fr 1fr;grid-template-rows:auto auto}.c-total{grid-column:1/-1;text-align:left}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="logo"><div class="logo-icon">🏦</div><div><h1>Vault <span>Coin Counter</span></h1></div></div>
+  <div class="hbtns">
+    <button class="btn b-save" onclick="saveAll()">💾 Save</button>
+    <button class="btn b-print" onclick="window.print()">🖨️ Print</button>
+    <button class="btn b-share" onclick="shareData()">🔗 Share</button>
+    <button class="btn b-export" onclick="exportJSON()">⬇️ Export</button>
+    <button class="btn b-import" onclick="document.getElementById('fi').click()">⬆️ Import</button>
+    <input type="file" id="fi" accept=".json" style="display:none" onchange="importJSON(event)">
+  </div>
+</header>
+<div class="meta-panel">
+  <div class="mg"><label>Date</label><input type="date" id="countDate"></div>
+  <div class="mg" style="max-width:130px"><label>Initials</label><input type="text" id="initials" maxlength="6" placeholder="e.g. JD" style="text-transform:uppercase"></div>
+  <div class="mg" style="flex:3;min-width:280px"><label>Action</label>
+    <div class="chips">
+      <button class="chip active" onclick="setAction(this,'Counting')">📋 Counting</button>
+      <button class="chip" onclick="setAction(this,'Shipping Out')">📤 Shipping Out</button>
+      <button class="chip" onclick="setAction(this,'Shipping In')">📥 Shipping In</button>
+      <button class="chip" onclick="setAction(this,'Moving to Vault')">🔒 To Vault</button>
+      <button class="chip" onclick="setAction(this,'Out of Vault')">🔓 Out of Vault</button>
+    </div>
+  </div>
+</div>
+<div class="pending-banner hidden" id="pb">
+  <div class="pb-text">⏳ <strong>Pending entry</strong> — enter counts then confirm to save to history.</div>
+  <div class="pb-btns">
+    <button class="b-confirm" onclick="confirmEntry()">✅ Confirm &amp; Save</button>
+    <button class="b-discard" onclick="discardPending(true)">✖ Discard</button>
+  </div>
+</div>
+<div class="coin-grid" id="coinGrid"></div>
+<div class="summary">
+  <div class="sum-break" id="sumBreak"></div>
+  <div class="gt-wrap"><div class="gt-lbl">Current Entry Total</div><div class="gt-val" id="grandTotal">$0.00</div></div>
+</div>
+<div class="hist-panel">
+  <div class="hist-header">
+    <h2>📈 Vault Balance History</h2>
+    <button class="btn b-export" style="font-size:.75rem;padding:5px 12px" onclick="clearHistory()">🗑️ Clear History</button>
+  </div>
+  <div class="chart-wrap">
+    <canvas id="hc"></canvas>
+    <div class="chart-empty" id="ce">No confirmed entries yet — confirm a count to begin tracking.</div>
+  </div>
+  <div class="hist-table-wrap">
+    <table>
+      <thead><tr><th>#</th><th>Date</th><th>By</th><th>Action</th><th>🟤 Penny</th><th>⚪ Nickel</th><th>🔵 Dime</th><th>🟡 Quarter</th><th>🟠 Loonie</th><th>🟣 Toonie</th><th>Entry $</th><th>Running $</th><th></th></tr></thead>
+      <tbody id="hb"></tbody>
+    </table>
+  </div>
+</div>
+</div>
+<div class="modal-bg hidden" id="editModal">
+  <div class="modal">
+    <h3>✏️ Edit Entry</h3>
+    <div class="modal-meta">
+      <div class="mg"><label>Date</label><input type="date" id="m_date"></div>
+      <div class="mg" style="max-width:120px"><label>Initials</label><input type="text" id="m_initials" maxlength="6" style="text-transform:uppercase"></div>
+      <div class="mg" style="flex:2;min-width:180px"><label>Action</label>
+        <select id="m_action"><option>Counting</option><option>Shipping Out</option><option>Shipping In</option><option>Moving to Vault</option><option>Out of Vault</option></select>
+      </div>
+    </div>
+    <div class="modal-coins" id="mc"></div>
+    <div class="modal-btns"><button class="b-mc" onclick="closeModal()">Cancel</button><button class="b-ms" onclick="saveEdit()">💾 Save Changes</button></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+const COINS=[
+  {id:'penny',name:'Penny',emoji:'🟤',color:'#b45309',rv:.50,label:'50¢/roll'},
+  {id:'nickel',name:'Nickel',emoji:'⚪',color:'#718096',rv:2.00,label:'$2/roll'},
+  {id:'dime',name:'Dime',emoji:'🔵',color:'#2b6cb0',rv:5.00,label:'$5/roll'},
+  {id:'quarter',name:'Quarter',emoji:'🟡',color:'#b7791f',rv:10.00,label:'$10/roll'},
+  {id:'loonie',name:'Loonie',emoji:'🟠',color:'#c05621',rv:25.00,label:'$25/roll'},
+  {id:'toonie',name:'Toonie',emoji:'🟣',color:'#553c9a',rv:50.00,label:'$50/roll'},
+];
+const AICO={'Counting':'📋','Shipping Out':'📤','Shipping In':'📥','Moving to Vault':'🔒','Out of Vault':'🔓'};
+const ACOL={'Counting':'#2b6cb0','Shipping Out':'#c05621','Shipping In':'#276749','Moving to Vault':'#553c9a','Out of Vault':'#b7791f'};
+let state={};COINS.forEach(c=>{state[c.id]={blocks:0,rolls:0};});
+let history=[],currentAction='Counting',pendingActive=false,editIdx=null,chartInst=null;
+document.getElementById('countDate').value=new Date().toISOString().split('T')[0];
+function tr(id,coins){const s=(coins||state)[id];return(s.blocks*10)+s.rolls;}
+function cv(coin,coins){return tr(coin.id,coins)*coin.rv;}
+function eTotal(coins){return COINS.reduce((a,c)=>a+cv(c,coins),0);}
+function gid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6);}
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2600);}
+function setAction(el,action){
+  document.querySelectorAll('.chip').forEach(c=>c.classList.remove('active'));el.classList.add('active');currentAction=action;
+  if(!pendingActive)startPending();
+}
+function startPending(){pendingActive=true;document.getElementById('pb').classList.remove('hidden');}
+function confirmEntry(){
+  const date=document.getElementById('countDate').value||new Date().toISOString().split('T')[0];
+  const ini=document.getElementById('initials').value.toUpperCase()||'??';
+  const coins=JSON.parse(JSON.stringify(state));
+  const total=eTotal(coins);
+  const lastR=history.length?history[history.length-1].running:0;
+  let running;
+  if(currentAction==='Counting'||currentAction==='Moving to Vault')running=total;
+  else if(currentAction==='Shipping In')running=lastR+total;
+  else running=lastR-total;
+  history.push({id:gid(),date,initials:ini,action:currentAction,coins,total,running,ts:Date.now()});
+  saveAll();discardPending(false);renderHistory();toast('✅ Entry confirmed & saved!');
+}
+function discardPending(reset=true){
+  pendingActive=false;document.getElementById('pb').classList.add('hidden');
+  if(reset){COINS.forEach(c=>{state[c.id]={blocks:0,rolls:0};syncI(c.id);});recalc();}
+}
+function buildGrid(){
+  const g=document.getElementById('coinGrid');g.innerHTML='';
+  COINS.forEach(coin=>{
+    const row=document.createElement('div');row.className='coin-row';row.style.setProperty('--cc',coin.color);
+    row.innerHTML=`<div class="c-icon">${coin.emoji}</div>
+      <div class="c-info"><h3>${coin.name}</h3><p>${coin.label}</p></div>
+      <div class="c-block"><div class="c-lbl">📦 Blocks ×10</div>
+        <div class="cc"><button onclick="adj('${coin.id}','blocks',-1)">−</button>
+          <input type="number" id="${coin.id}_blocks" value="0" min="0" oninput="sv('${coin.id}','blocks',this.value)">
+          <button onclick="adj('${coin.id}','blocks',1)">+</button></div></div>
+      <div class="c-block"><div class="c-lbl">🔩 Loose Rolls</div>
+        <div class="cc"><button onclick="adj('${coin.id}','rolls',-1)">−</button>
+          <input type="number" id="${coin.id}_rolls" value="0" min="0" oninput="sv('${coin.id}','rolls',this.value)">
+          <button onclick="adj('${coin.id}','rolls',1)">+</button></div></div>
+      <div class="c-total" id="ct_${coin.id}">$0.00</div>`;
+    g.appendChild(row);
+  });
+}
+function sv(id,field,val){state[id][field]=Math.max(0,parseInt(val)||0);if(!pendingActive)startPending();syncI(id);recalc();}
+function adj(id,field,d){state[id][field]=Math.max(0,(state[id][field]||0)+d);if(!pendingActive)startPending();syncI(id);recalc();}
+function syncI(id){const b=document.getElementById(id+'_blocks');const r=document.getElementById(id+'_rolls');if(b)b.value=state[id].blocks;if(r)r.value=state[id].rolls;}
+function recalc(){
+  let grand=0;
+  COINS.forEach(coin=>{const val=cv(coin);grand+=val;
+    const ct=document.getElementById('ct_'+coin.id);if(ct)ct.textContent='$'+val.toFixed(2);
+    const si=document.getElementById('si_'+coin.id);if(si)si.textContent=tr(coin.id)+' rolls';});
+  document.getElementById('grandTotal').textContent='$'+grand.toFixed(2);
+}
+function buildSummary(){
+  const sb=document.getElementById('sumBreak');sb.innerHTML='';
+  COINS.forEach(coin=>{const item=document.createElement('div');item.className='si';
+    item.innerHTML=`<div class="sl">${coin.emoji} ${coin.name}</div><div class="sv" style="color:${coin.color}" id="si_${coin.id}">0 rolls</div>`;
+    sb.appendChild(item);});
+}
+function renderHistory(){renderTable();renderChart();}
+function renderTable(){
+  const tb=document.getElementById('hb');tb.innerHTML='';
+  history.forEach((e,i)=>{
+    const ac=ACOL[e.action]||'#6b7fa3';const ai=AICO[e.action]||'•';
+    const cells=COINS.map(c=>`<td><span style="color:${c.color};font-weight:700">${tr(c.id,e.coins)}r</span><br><small style="color:#6b7fa3">$${cv(c,e.coins).toFixed(2)}</small></td>`).join('');
+    const row=document.createElement('tr');
+    row.innerHTML=`<td style="color:#6b7fa3;font-weight:600">${i+1}</td><td>${e.date}</td><td style="font-weight:700">${e.initials}</td>
+      <td><span class="td-action" style="background:${ac}22;color:${ac}">${ai} ${e.action}</span></td>
+      ${cells}<td style="font-weight:800;color:#f6c90e">$${e.total.toFixed(2)}</td>
+      <td style="font-weight:800;color:#68d391">$${e.running.toFixed(2)}</td>
+      <td><button class="btn-edit" onclick="openEdit(${i})">✏️ Edit</button><button class="btn-del" onclick="delEntry(${i})">🗑</button></td>`;
+    tb.appendChild(row);
+  });
+}
+function renderChart(){
+  const canvas=document.getElementById('hc');const empty=document.getElementById('ce');
+  if(!history.length){canvas.style.display='none';empty.style.display='block';if(chartInst){chartInst.destroy();chartInst=null;}return;}
+  canvas.style.display='block';empty.style.display='none';
+  const labels=history.map((e,i)=>`#${i+1} ${e.date} (${e.initials})`);
+  const running=history.map(e=>e.running);const totals=history.map(e=>e.total);
+  const ctx=canvas.getContext('2d');if(chartInst)chartInst.destroy();
+  chartInst=new Chart(ctx,{type:'line',data:{labels,datasets:[
+    {label:'Running Vault Balance',data:running,borderColor:'#f6c90e',backgroundColor:'rgba(246,201,14,.12)',borderWidth:3,pointBackgroundColor:'#f6c90e',pointRadius:5,pointHoverRadius:8,fill:true,tension:.35,yAxisID:'y'},
+    {label:'Entry Total',data:totals,borderColor:'#68d391',backgroundColor:'rgba(104,211,145,.07)',borderWidth:2,borderDash:[6,4],pointBackgroundColor:'#68d391',pointRadius:4,pointHoverRadius:7,fill:false,tension:.35,yAxisID:'y'}
+  ]},options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},
+    plugins:{legend:{labels:{color:'#a0aec0',font:{size:11}}},
+      tooltip:{backgroundColor:'#1c2236',borderColor:'#2d3748',borderWidth:1,titleColor:'#f6c90e',bodyColor:'#e2e8f0',
+        callbacks:{label:ctx=>` ${ctx.dataset.label}: $${ctx.parsed.y.toFixed(2)}`}}},
+    scales:{x:{ticks:{color:'#6b7fa3',font:{size:10},maxRotation:30},grid:{color:'#1e2740'}},
+      y:{ticks:{color:'#6b7fa3',font:{size:11},callback:v=>'$'+v.toFixed(0)},grid:{color:'#1e2740'}}}}});
+}
+function openEdit(idx){
+  editIdx=idx;const e=history[idx];
+  document.getElementById('m_date').value=e.date;document.getElementById('m_initials').value=e.initials;document.getElementById('m_action').value=e.action;
+  const mc=document.getElementById('mc');mc.innerHTML='';
+  COINS.forEach(coin=>{const s=e.coins[coin.id];const val=cv(coin,e.coins);
+    const row=document.createElement('div');row.className='mcr';row.style.setProperty('--cc',coin.color);
+    row.innerHTML=`<div class="mc-icon">${coin.emoji}</div><div class="mc-info">${coin.name}<small>${coin.label}</small></div>
+      <div class="c-block"><div class="c-lbl" style="font-size:.62rem">📦 Blocks×10</div>
+        <div class="cc"><button onclick="mAdj('${coin.id}','blocks',-1)">−</button>
+          <input type="number" id="m_${coin.id}_blocks" value="${s.blocks}" min="0" oninput="mSv('${coin.id}','blocks',this.value)">
+          <button onclick="mAdj('${coin.id}','blocks',1)">+</button></div></div>
+      <div class="c-block"><div class="c-lbl" style="font-size:.62rem">🔩 Loose</div>
+        <div class="cc"><button onclick="mAdj('${coin.id}','rolls',-1)">−</button>
+          <input type="number" id="m_${coin.id}_rolls" value="${s.rolls}" min="0" oninput="mSv('${coin.id}','rolls',this.value)">
+          <button onclick="mAdj('${coin.id}','rolls',1)">+</button></div></div>
+      <div class="mc-total" id="mct_${coin.id}">$${val.toFixed(2)}</div>`;
+    mc.appendChild(row);});
+  document.getElementById('editModal').classList.remove('hidden');
+}
+function mSv(id,field,val){document.getElementById('m_'+id+'_'+field).value=Math.max(0,parseInt(val)||0);updMT(id);}
+function mAdj(id,field,d){const el=document.getElementById('m_'+id+'_'+field);el.value=Math.max(0,(parseInt(el.value)||0)+d);updMT(id);}
+function updMT(id){const coin=COINS.find(c=>c.id===id);const b=parseInt(document.getElementById('m_'+id+'_blocks').value)||0;const r=parseInt(document.getElementById('m_'+id+'_rolls').value)||0;const el=document.getElementById('mct_'+id);if(el)el.textContent='$'+(((b*10)+r)*coin.rv).toFixed(2);}
+function getMC(){const c={};COINS.forEach(coin=>{c[coin.id]={blocks:parseInt(document.getElementById('m_'+coin.id+'_blocks').value)||0,rolls:parseInt(document.getElementById('m_'+coin.id+'_rolls').value)||0};});return c;}
+function saveEdit(){
+  const e=history[editIdx];e.date=document.getElementById('m_date').value;e.initials=document.getElementById('m_initials').value.toUpperCase();
+  e.action=document.getElementById('m_action').value;e.coins=getMC();e.total=eTotal(e.coins);
+  recompute();saveAll();renderHistory();closeModal();toast('✏️ Entry updated!');
+}
+function recompute(){
+  let running=0;
+  history.forEach(e=>{
+    if(e.action==='Counting'||e.action==='Moving to Vault')running=e.total;
+    else if(e.action==='Shipping In')running+=e.total;
+    else running-=e.total;
+    e.running=running;});
+}
+function closeModal(){document.getElementById('editModal').classList.add('hidden');editIdx=null;}
+function delEntry(idx){if(!confirm('Delete this entry?'))return;history.splice(idx,1);recompute();saveAll();renderHistory();toast('🗑️ Entry deleted.');}
+function clearHistory(){if(!confirm('Clear ALL history?'))return;history=[];saveAll();renderHistory();toast('🗑️ History cleared.');}
+function saveAll(){
+  try{localStorage.setItem('vH',JSON.stringify(history));localStorage.setItem('vM',JSON.stringify({date:document.getElementById('countDate').value,initials:document.getElementById('initials').value,action:currentAction}));toast('💾 Saved!');}
+  catch(e){toast('⚠️ Storage full — use Export');}
+}
+function loadAll(){
+  try{const raw=localStorage.getItem('vH');if(raw)history=JSON.parse(raw);
+    const meta=localStorage.getItem('vM');
+    if(meta){const m=JSON.parse(meta);if(m.date)document.getElementById('countDate').value=m.date;if(m.initials)document.getElementById('initials').value=m.initials;
+      if(m.action){document.querySelectorAll('.chip').forEach(c=>{if(c.textContent.includes(m.action)){document.querySelectorAll('.chip').forEach(x=>x.classList.remove('active'));c.classList.add('active');currentAction=m.action;}});}}
+  }catch(e){}
+}
+function exportJSON(){
+  const blob=new Blob([JSON.stringify({history,exportedAt:new Date().toISOString()},null,2)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='vault-history-'+new Date().toISOString().split('T')[0]+'.json';a.click();toast('⬇️ Exported!');
+}
+function importJSON(evt){
+  const file=evt.target.files[0];if(!file)return;const r=new FileReader();
+  r.onload=e=>{try{const data=JSON.parse(e.target.result);if(data.history&&Array.isArray(data.history)){
+    if(history.length&&confirm('Merge with existing? Cancel = replace')){const ids=new Set(history.map(x=>x.id));data.history.forEach(x=>{if(!ids.has(x.id))history.push(x);});history.sort((a,b)=>a.ts-b.ts);recompute();}else{history=data.history;}
+    saveAll();renderHistory();toast('⬆️ Imported '+data.history.length+' entries!');}}catch(err){toast('❌ Invalid file');}evt.target.value='';};r.readAsText(file);
+}
+function shareData(){
+  const date=document.getElementById('countDate').value||'N/A';const ini=document.getElementById('initials').value.toUpperCase()||'N/A';
+  let lines=[`🏦 VAULT COIN COUNT`,`Date: ${date}  |  By: ${ini}  |  Action: ${currentAction}`,'─'.repeat(44)];
+  let grand=0;COINS.forEach(coin=>{const t=tr(coin.id);const val=t*coin.rv;grand+=val;lines.push(`${coin.emoji} ${coin.name.padEnd(8)}: ${state[coin.id].blocks}blk + ${state[coin.id].rolls}r = ${t} rolls → $${val.toFixed(2)}`);});
+  lines.push('─'.repeat(44),`💰 ENTRY TOTAL: $${grand.toFixed(2)}`);
+  if(history.length)lines.push('','📈 Running balance: $'+history[history.length-1].running.toFixed(2));
+  const text=lines.join('\n');
+  if(navigator.share)navigator.share({title:'Vault Coin Count',text});
+  else if(navigator.clipboard)navigator.clipboard.writeText(text).then(()=>toast('📋 Copied!'));
+  else prompt('Copy:',text);
+}
+buildGrid();buildSummary();recalc();loadAll();setTimeout(renderHistory,200);
+</script>
+</body>
+</html>
